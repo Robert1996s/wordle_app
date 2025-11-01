@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:wordle_app/app/app.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const App());
 }
 
+/*
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -33,7 +35,7 @@ class MyApp extends StatelessWidget {
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
-}
+} */
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
