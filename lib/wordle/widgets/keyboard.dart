@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:wordle_app/app/app_colors.dart';
 import 'package:wordle_app/wordle/models/letter_model.dart';
 
 const _qwerty = [
@@ -20,39 +23,66 @@ class Keyboard extends StatelessWidget {
   final VoidCallback onEnterTapped;
   final Set<Letter> letters;
 
+  static const double _keyMargin = 4; // 2 on each side, see _KeyboardButton
+  static const double _horizontalPadding = 8;
+  static const double _maxKeyWidth = 46;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children:
-          _qwerty
-              .map(
-                (keyRow) => Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children:
-                      keyRow.map((letter) {
-                        if (letter == 'DEL') {
-                          return _KeyboardButton.delete(onTap: onDeleteTapped);
-                        }
-                        if (letter == 'ENTER') {
-                          return _KeyboardButton.enter(onTap: onEnterTapped);
-                        }
-                        final letterKey = letters.firstWhere(
-                          (e) => e.val == letter,
-                          orElse: () => Letter.empty(),
-                        );
-                        return _KeyboardButton(
-                          onTap: () => onKeyTapped(letter),
-                          letter: letter,
-                          backgroundColor:
-                              letterKey != Letter.empty()
-                                  ? letterKey.backgroundColor
-                                  : Colors.grey,
-                        );
-                      }).toList(),
-                ),
-              )
-              .toList(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The widest row (row 1) has 10 keys. Row 3 has ENTER and DEL at
+        // 1.5x width plus 7 letters, which is also 10 units wide.
+        final available = constraints.maxWidth - _horizontalPadding * 2;
+        final keyWidth = min(_maxKeyWidth, available / 10 - _keyMargin);
+        final keyHeight = max(44.0, keyWidth * 1.35);
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children:
+                _qwerty
+                    .map(
+                      (keyRow) => Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:
+                            keyRow.map((letter) {
+                              if (letter == 'DEL') {
+                                return _KeyboardButton.delete(
+                                  onTap: onDeleteTapped,
+                                  width: keyWidth * 1.5 + _keyMargin / 2,
+                                  height: keyHeight,
+                                );
+                              }
+                              if (letter == 'ENTER') {
+                                return _KeyboardButton.enter(
+                                  onTap: onEnterTapped,
+                                  width: keyWidth * 1.5 + _keyMargin / 2,
+                                  height: keyHeight,
+                                );
+                              }
+                              final letterKey = letters.firstWhere(
+                                (e) => e.val == letter,
+                                orElse: () => Letter.empty(),
+                              );
+                              return _KeyboardButton(
+                                onTap: () => onKeyTapped(letter),
+                                letter: letter,
+                                width: keyWidth,
+                                height: keyHeight,
+                                backgroundColor:
+                                    letterKey != Letter.empty()
+                                        ? letterKey.backgroundColor
+                                        : keyDefaultColor,
+                              );
+                            }).toList(),
+                      ),
+                    )
+                    .toList(),
+          ),
+        );
+      },
     );
   }
 }
@@ -60,42 +90,55 @@ class Keyboard extends StatelessWidget {
 class _KeyboardButton extends StatelessWidget {
   const _KeyboardButton({
     Key? key,
-    this.height = 48,
-    this.width = 30,
+    required this.height,
+    required this.width,
     required this.onTap,
     required this.backgroundColor,
     required this.letter,
+    this.fontSize = 18,
   }) : super(key: key);
 
-  factory _KeyboardButton.delete({required VoidCallback onTap}) =>
-      _KeyboardButton(
-        width: 56,
-        onTap: onTap,
-        backgroundColor: Colors.grey,
-        letter: 'DEL',
-      );
+  factory _KeyboardButton.delete({
+    required VoidCallback onTap,
+    required double width,
+    required double height,
+  }) => _KeyboardButton(
+    width: width,
+    height: height,
+    onTap: onTap,
+    backgroundColor: keyDefaultColor,
+    letter: 'DEL',
+    fontSize: 13,
+  );
 
-  factory _KeyboardButton.enter({required VoidCallback onTap}) =>
-      _KeyboardButton(
-        width: 56,
-        onTap: onTap,
-        backgroundColor: Colors.grey,
-        letter: 'ENTER',
-      );
+  factory _KeyboardButton.enter({
+    required VoidCallback onTap,
+    required double width,
+    required double height,
+  }) => _KeyboardButton(
+    width: width,
+    height: height,
+    onTap: onTap,
+    backgroundColor: keyDefaultColor,
+    letter: 'ENTER',
+    fontSize: 12,
+  );
 
   final double height;
   final double width;
   final VoidCallback onTap;
   final Color backgroundColor;
   final String letter;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 2.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
       child: Material(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(6),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Container(
@@ -104,7 +147,11 @@ class _KeyboardButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               letter,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
           ),
         ),
