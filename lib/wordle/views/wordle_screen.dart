@@ -47,29 +47,38 @@ class _WordleScreenState extends State<WordleScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          'Wordle',
+        title: const Text(
+          'WORDLE',
           style: TextStyle(
-            fontSize: 36,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 4,
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 6,
           ),
         ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: emptyTileBorderColor),
+        ),
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Board(board: _board, flipCardKeys: _flipCardKeys),
-          SizedBox(height: 80),
-          Keyboard(
-            onKeyTapped: _onKeyTapped,
-            onDeleteTapped: _onDeleteTapped,
-            onEnterTapped: _onEnterTapped,
-            letters: _keyboardLetters,
-          ),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 16),
+            Expanded(
+              child: Center(
+                child: Board(board: _board, flipCardKeys: _flipCardKeys),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Keyboard(
+              onKeyTapped: _onKeyTapped,
+              onDeleteTapped: _onDeleteTapped,
+              onEnterTapped: _onEnterTapped,
+              letters: _keyboardLetters,
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }
